@@ -1,0 +1,1320 @@
+Enter<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>امتحان Communication - Final Bank</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            padding-top: 140px;
+        }
+
+        /* شاشة العداد الثابتة */
+        .fixed-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            z-index: 1000;
+            border-bottom: 4px solid #ffd700;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.1);
+            padding: 15px 30px;
+            border-radius: 15px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.2);
+            min-width: 200px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .percentage-value {
+            color: #4ade80;
+        }
+
+        .errors-value {
+            color: #ff6b6b;
+        }
+
+        /* ورقة الامتحان */
+        .exam-paper {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            min-height: 80vh;
+        }
+
+        .exam-title {
+            text-align: center;
+            color: #2a5298;
+            font-size: 32px;
+            margin-bottom: 10px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .exam-subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 18px;
+            margin-bottom: 40px;
+        }
+
+        .question-container {
+            margin-bottom: 35px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-right: 5px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .question-container:hover {
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transform: translateX(-5px);
+        }
+
+        .question-container.correct {
+            background: #d4edda;
+            border-right-color: #28a745;
+        }
+
+        .question-container.incorrect {
+            background: #f8d7da;
+            border-right-color: #dc3545;
+        }
+
+        .question-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.8;
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+            transform: translateX(-3px);
+        }
+
+        .option input[type="radio"] {
+            margin-left: 12px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .option.selected {
+            background: #e3e9ff;
+            border-color: #667eea;
+            font-weight: 600;
+        }
+
+        .option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        /* أزرار التحكم */
+        .control-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 40px 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        /* قسم النتيجة النهائية */
+        .result-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 30px 0;
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-title {
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .result-details {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .result-item {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 10px;
+            min-width: 150px;
+        }
+
+        .result-item-value {
+            font-size: 36px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        /* تحسينات للموبايل */
+        @media (max-width: 768px) {
+            body {
+                padding-top: 200px;
+            }
+
+            .exam-paper {
+                padding: 20px;
+            }
+
+            .exam-title {
+                font-size: 24px;
+            }
+
+            .question-text {
+                font-size: 16px;
+            }
+
+            .stat-box {
+                min-width: 150px;
+            }
+
+            .stat-value {
+                font-size: 24px;
+            }
+        }
+
+        /* True/False Questions */
+        .tf-options {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .tf-option {
+            flex: 1;
+            max-width: 200px;
+        }
+
+        /* Section Headers */
+        .section-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin: 40px 0 30px 0;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- الشاشة الثابتة للعداد -->
+    <div class="fixed-header">
+        <div class="header-content">
+            <div class="stat-box">
+                <div class="stat-label">إجمالي الأسئلة</div>
+                <div class="stat-value">200</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">الأسئلة المجابة</div>
+                <div class="stat-value" id="answeredCount">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">عدد الأخطاء</div>
+                <div class="stat-value errors-value" id="errorsCount">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">النسبة المئوية</div>
+                <div class="stat-value percentage-value" id="percentageValue">0%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ورقة الامتحان -->
+    <div class="exam-paper">
+        <h1 class="exam-title">امتحان Communication - Final Bank</h1>
+        <p class="exam-subtitle">اختر الإجابة الصحيحة لكل سؤال</p>
+
+        <!-- قسم النتيجة -->
+        <div class="result-section" id="resultSection">
+            <h2 class="result-title">🎉 انتهيت من الامتحان! 🎉</h2>
+            <div class="result-details">
+                <div class="result-item">
+                    <div>الإجابات الصحيحة</div>
+                    <div class="result-item-value" id="correctAnswers">0</div>
+                </div>
+                <div class="result-item">
+                    <div>الإجابات الخاطئة</div>
+                    <div class="result-item-value" id="wrongAnswers">0</div>
+                </div>
+                <div class="result-item">
+                    <div>النسبة المئوية</div>
+                    <div class="result-item-value" id="finalPercentage">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- أزرار التحكم -->
+        <div class="control-buttons">
+            <button class="btn btn-submit" onclick="submitExam()">تصحيح الامتحان</button>
+            <button class="btn btn-reset" onclick="resetExam()">إعادة الامتحان</button>
+        </div>
+
+        <!-- قسم الاختيار من متعدد -->
+        <div class="section-header">القسم الأول: اختر الإجابة الصحيحة (150 سؤال)</div>
+        <div id="mcqQuestions"></div>
+
+        <!-- قسم الصح والخطأ -->
+        <div class="section-header">القسم الثاني: أجب بصح (T) أو خطأ (F) - (50 سؤال)</div>
+        <div id="tfQuestions"></div>
+
+        <!-- أزرار التحكم السفلية -->
+        <div class="control-buttons">
+            <button class="btn btn-submit" onclick="submitExam()">تصحيح الامتحان</button>
+            <button class="btn btn-reset" onclick="resetExam()">إعادة الامتحان</button>
+        </div>
+    </div>
+
+    <script>
+        // بيانات الأسئلة - الاختيار من متعدد
+        const mcqQuestions = [
+            {
+                id: 1,
+                question: "As regards communication, barriers of messages include which of the following?",
+                options: ["Easy messages", "Relevant messages", "Unclear messages", "Complete messages"],
+                correct: 2
+            },
+            {
+                id: 2,
+                question: "Which of the following is the definition of motivation?",
+                options: ["It is internal force that initiates and directs the individual to act in a certain manner to satisfy needs", "It is external force", "Both 1 and 4", "Motivation starts with need, vision, dream"],
+                correct: 0
+            },
+            {
+                id: 3,
+                question: "As regards the role of the teacher, which of the following is not correct?",
+                options: ["Planner", "Clarifier", "Stimulator", "Volunteer"],
+                correct: 3
+            },
+            {
+                id: 4,
+                question: "Group approach method of education includes which of the following?",
+                options: ["Television", "Home visit", "Lecture", "Internet"],
+                correct: 2
+            },
+            {
+                id: 5,
+                question: "As regards, Importance of motivation which of the following is not correct?",
+                options: ["Activate behavior", "Give direction", "Increase productivity", "Passive participation"],
+                correct: 3
+            },
+            {
+                id: 6,
+                question: "Which is correct for essentials of communication?",
+                options: ["Do not react instantaly and mutter in angers", "Go to the conclusion", "Interrupt the speaker", "Use medical terminology difficult to be understanded"],
+                correct: 0
+            },
+            {
+                id: 7,
+                question: "Which of the following is considered correct for verbal communication?",
+                options: ["Need words to express emotions", "Active listening", "Direct questioning", "All of the above"],
+                correct: 3
+            },
+            {
+                id: 8,
+                question: "Which of the following is the characteristic of nonverbal communication?",
+                options: ["Easy communication", "More reliable than verbal communication", "Do not need observation", "Cannot be use with deaf and mute persons"],
+                correct: 1
+            },
+            {
+                id: 9,
+                question: "Which is correct for an effective verbal communicator?",
+                options: ["Encourages empathically", "Depend on eye contact", "Depend on facial expression", "Depend on body language"],
+                correct: 0
+            },
+            {
+                id: 10,
+                question: "Which of the following are levels of communication?",
+                options: ["Downwards communication", "Upwards communication", "Horizontal communication", "All the above"],
+                correct: 3
+            },
+            {
+                id: 11,
+                question: "Which of the following are correct for nonverbal communication?",
+                options: ["Use body language", "Facial expression, eye contact and touch appearance", "Cannot use words", "All the above"],
+                correct: 3
+            },
+            {
+                id: 12,
+                question: "Risk factors that cause health education problem include:",
+                options: ["Good staff training", "Spend time to interact properly with clients", "Good interest in the subject", "Lake staff training"],
+                correct: 3
+            },
+            {
+                id: 13,
+                question: "Group approach of health education include which of the following?",
+                options: ["Internet", "Lectures, workshop and conference", "Home visit", "Television"],
+                correct: 1
+            },
+            {
+                id: 14,
+                question: "Which of the following are the advantages of group teaching?",
+                options: ["Include small group only", "Economic and give positive attituded development", "High cost", "Lack of shearing between learners"],
+                correct: 1
+            },
+            {
+                id: 15,
+                question: "As regards, importance of motivation which of the following is not correct?",
+                options: ["Intrinsic force", "Give direction", "Increase productivity", "Extrensic force"],
+                correct: 3
+            },
+            {
+                id: 16,
+                question: "...... defined as two way process involving passing messages to and from between sender and receiver?",
+                options: ["Motivation", "Communication", "Health education code of ethics", "Learning"],
+                correct: 1
+            },
+            {
+                id: 17,
+                question: "Which of the following is considered correct for nonverbal communication?",
+                options: ["Need words to express emotions", "Need observation and understanding", "Direct questioning", "Need voice"],
+                correct: 1
+            },
+            {
+                id: 18,
+                question: "Which of the following is the characteristic of nonverbal communication?",
+                options: ["Easy communication", "Non reliable than verbal communication", "Do not need observation", "Use body language"],
+                correct: 3
+            },
+            {
+                id: 19,
+                question: "Which is correct for an effective verbal communicator?",
+                options: ["Direct clear questioning", "Depend on eye contact", "Depend on facial expression", "Depend on body language"],
+                correct: 0
+            },
+            {
+                id: 20,
+                question: "Which of the following is a type of communication?",
+                options: ["Downwards communication", "Upwards communication", "Horizontal communication", "All the above"],
+                correct: 3
+            },
+            {
+                id: 21,
+                question: "Which of the following is not correct about the characteristic of good communicator channel?",
+                options: ["Appropriate", "Affordable", "Appealing", "Non appropriate channel"],
+                correct: 3
+            },
+            {
+                id: 22,
+                question: "An effective verbal communicator include:",
+                options: ["Clarifics, listen, aknowledges and repeats", "Relaxes", "Open up", "Eye contact"],
+                correct: 0
+            },
+            {
+                id: 23,
+                question: "Which of the following are the types of communication?",
+                options: ["Verbal only", "Nonverbal only", "Intermediate", "Verbal and nonverbal"],
+                correct: 3
+            },
+            {
+                id: 24,
+                question: "Which of the following are correct for verbal communication?",
+                options: ["Use body language", "Use words in communication", "Facial expression, eye contact and touch appearance", "Cannot use words"],
+                correct: 1
+            },
+            {
+                id: 25,
+                question: "Which of the following is not the level of communication?",
+                options: ["Downward communication", "Upwards communication", "Lateral communication", "Vertical communication"],
+                correct: 3
+            },
+            {
+                id: 26,
+                question: "Which of the following are characters of a good sender message in communication?",
+                options: ["Choose appropriate communication channel", "Be interested in the subjects", "Both 1 and 2", "Lack interest of subject"],
+                correct: 2
+            },
+            {
+                id: 27,
+                question: "....... is the person to whom messages is directed.",
+                options: ["Sender", "Receiver", "Channel", "Messages"],
+                correct: 1
+            },
+            {
+                id: 28,
+                question: ".....is the final stage that the receiver reply to the sender according to understanding him to a particular topic",
+                options: ["Sending", "Communication", "Feedback", "Receiving"],
+                correct: 2
+            },
+            {
+                id: 29,
+                question: "As regards nonverbal communication advantages, which is correct?",
+                options: ["Need words", "Do not need understanding or interpretation", "More reliable than verbal", "Need high voice"],
+                correct: 2
+            },
+            {
+                id: 30,
+                question: "All the following are requirements of effective communication which of the following is not correct?",
+                options: ["Clear, concise messages", "Relevant messages", "Meaningful messages", "Non relevant messages"],
+                correct: 3
+            },
+            {
+                id: 31,
+                question: "Criteria of effective nonverbal communicator include which of the following?",
+                options: ["Use clear voice", "Establish eye contact with appropriate facial expression", "Use words", "Use meaningful speech"],
+                correct: 1
+            },
+            {
+                id: 32,
+                question: ".....is considered as a barrier of communication:",
+                options: ["Proper channel", "Improper channel", "Good channel", "Relevant channel"],
+                correct: 1
+            },
+            {
+                id: 33,
+                question: "Teaching is defined as.......",
+                options: ["Interaction between teacher and learner to bring expected changes in behavior of learner", "Interaction between learners and clients", "Interaction between groups", "Interaction between clients"],
+                correct: 0
+            },
+            {
+                id: 34,
+                question: "As regard rules of motivation which of the following is correct?",
+                options: ["Do not finish what you start", "Do not socialize with other of similar interest", "Take risk and set a major goal", "Do not learn how to learn"],
+                correct: 2
+            },
+            {
+                id: 35,
+                question: "Which of the following is not a barrier of communication?",
+                options: ["Lack of interest", "Good language use", "Anxiety", "Impaired visual and auditory channel"],
+                correct: 1
+            },
+            {
+                id: 36,
+                question: "Which of the following are considered barriers of messages in communication?",
+                options: ["Difficult and irrelevant messages", "Very easy messages", "Clear messages", "Complete messages"],
+                correct: 0
+            },
+            {
+                id: 37,
+                question: "For uncomfortable settings which of the following is correct?",
+                options: ["Irrelevant in communication process", "Are not essentials for communication", "Are barriers of communication", "Receiver can hear and concentrate with the sender"],
+                correct: 2
+            },
+            {
+                id: 38,
+                question: "As regards upwards communication which is true?",
+                options: ["From below downward", "Nondirective", "Give information", "All the above"],
+                correct: 3
+            },
+            {
+                id: 39,
+                question: "Which of the following is considered correct for the verbal communication?",
+                options: ["Need open ended technique", "Close ended technique (=direct question)", "Open and close ended technique", "Not relevant to the end of conservation"],
+                correct: 2
+            },
+            {
+                id: 40,
+                question: "Which of the following is correct for nonverbal communication?",
+                options: ["Direct questioning", "Need words", "Person has less conscious control over his nonverbal behavior", "Person has good conscious control"],
+                correct: 2
+            },
+            {
+                id: 41,
+                question: "Which of the following is the characteristic of nonverbal communication?",
+                options: ["Need good observation", "More reliable than verbal communication", "Need interpretation", "All the above"],
+                correct: 3
+            },
+            {
+                id: 42,
+                question: "Which of the following is the disadvantage of individual approach teaching?",
+                options: ["High cost", "Economic", "Positive attituded development", "Low cost"],
+                correct: 0
+            },
+            {
+                id: 43,
+                question: "Which of the following is correct for the characteristic of good communicator channel?",
+                options: ["Appropriate", "Affordable", "Appealing", "All of the above"],
+                correct: 3
+            },
+            {
+                id: 44,
+                question: "As regards communication, feedback should not be.",
+                options: ["Absent feedback", "Relevant feedback", "Good feedback", "Complete direct feedback"],
+                correct: 0
+            },
+            {
+                id: 45,
+                question: "Responsibility of sender is",
+                options: ["Discourage his receivers", "Encourage the receivers", "Has no relation to his team", "Work alone"],
+                correct: 1
+            },
+            {
+                id: 46,
+                question: "Which of the following is the definition of health education?",
+                options: ["Combination of learning experience designed to facilitate voluntary action conductive to health", "It is un voluntary action", "It is not force", "Unhealthy behavior"],
+                correct: 0
+            },
+            {
+                id: 47,
+                question: "As regard the role of the teacher which of the following is not correct?",
+                options: ["Planner", "Clarifier", "Stimulator", "Volunteer"],
+                correct: 3
+            },
+            {
+                id: 48,
+                question: "As regard nonverbal communication represents?",
+                options: ["90%", "80%", "70%", "10%"],
+                correct: 0
+            },
+            {
+                id: 49,
+                question: "Which of the following is considered correct for verbal communication?",
+                options: ["Need words to express emotions", "Active listening", "Direct questioning", "All of the above"],
+                correct: 3
+            },
+            {
+                id: 50,
+                question: "Which of the following is the characteristic of nonverbal communication?",
+                options: ["Easy communication", "NOT reliable than verbal communication", "Do not need observation", "Can be use with deaf and mute persons"],
+                correct: 3
+            },
+            {
+                id: 51,
+                question: "Which is correct for an effective verbal communicator?",
+                options: ["Encourages empathically", "Depend on eye contact", "Depend on facial expression", "Depend on body language"],
+                correct: 0
+            },
+            {
+                id: 52,
+                question: "Which of the following is a level of communication?",
+                options: ["Downwards communication", "Upwards communication", "Horizontal communication", "All the above"],
+                correct: 3
+            },
+            {
+                id: 53,
+                question: "Which of the following is correct about the characteristic of good communicator channel?",
+                options: ["Appropriate", "Affordable", "Appealing", "All the above"],
+                correct: 3
+            },
+            {
+                id: 54,
+                question: "Which of the following are correct for nonverbal communication?",
+                options: ["Use body language", "Facial expression", "Eye contact", "All the above"],
+                correct: 3
+            },
+            {
+                id: 55,
+                question: "Which of the following are considered methods of nonverbal communication?",
+                options: ["Use high sounds", "Use clear words", "Use understanding words", "Use body language"],
+                correct: 3
+            },
+            {
+                id: 56,
+                question: "Which of the following is considered true for verbal communication?",
+                options: ["Use words", "Eye to eye contact", "Facial expression", "Touch"],
+                correct: 0
+            },
+            {
+                id: 57,
+                question: "For nonverbal communication, method which is not correct?",
+                options: ["More reliable", "Not reliable", "Touch receiver", "Eye to eye contact"],
+                correct: 1
+            },
+            {
+                id: 58,
+                question: "An effective verbal communication include which of the following?",
+                options: ["Clarifies listen acknowledges, and repeats", "Relax", "Open up", "Eye contact"],
+                correct: 0
+            },
+            {
+                id: 59,
+                question: "Which of the following is the type of communication?",
+                options: ["Verbal only", "Nonverbal only", "Intermediate", "Verbal and nonverbal communication"],
+                correct: 3
+            },
+            {
+                id: 60,
+                question: "Which of the following is NOT the level of communication?",
+                options: ["Downward communication", "Upwards communication", "Lateral communication", "Vertical communication"],
+                correct: 3
+            },
+            {
+                id: 61,
+                question: ".......defined as two way process involving passing messages to and from between sender and receiver?",
+                options: ["Motivation", "Communication", "Health education code of ethics", "Learning"],
+                correct: 1
+            },
+            {
+                id: 62,
+                question: "Which of the following is not correct about the characteristic of good communicator channel?",
+                options: ["Appropriate", "Affordable", "Appealing", "Non appropriate channel"],
+                correct: 3
+            },
+            {
+                id: 63,
+                question: "....... refer to the way by which the message is sent.",
+                options: ["Channel", "Feedback", "Message", "Conversation"],
+                correct: 0
+            },
+            {
+                id: 64,
+                question: "Which of the following are character of good senders?",
+                options: ["Know the subject well", "Be interested in the subject", "Know the audience member", "All of the above"],
+                correct: 3
+            },
+            {
+                id: 65,
+                question: "Which of the following are correct for verbal communication?",
+                options: ["Use touch", "Use words in communication", "Facial expression", "Use eye contact"],
+                correct: 1
+            },
+            {
+                id: 66,
+                question: "Which of the following is true for downward communication?",
+                options: ["From seniors to juniors", "Directive", "Give orders", "All the above"],
+                correct: 3
+            },
+            {
+                id: 67,
+                question: "Effective communication needs messages to be?",
+                options: ["Timely", "Meaningful", "Both 1 and 2", "Not suitable to the situation"],
+                correct: 2
+            },
+            {
+                id: 68,
+                question: "The upwards communication is",
+                options: ["From junior to senior", "From senior to junior", "Between students", "Directive"],
+                correct: 0
+            },
+            {
+                id: 69,
+                question: ".....is the final stage that the receiver reply to the sender according to understanding him to a particular topic",
+                options: ["Sending", "Communication", "Feedback", "Receiving"],
+                correct: 2
+            },
+            {
+                id: 70,
+                question: "As regard nonverbal
+                  <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>امتحان Communication - Final Bank</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            padding-top: 140px;
+        }
+
+        .fixed-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            z-index: 1000;
+            border-bottom: 4px solid #ffd700;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.1);
+            padding: 15px 30px;
+            border-radius: 15px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.2);
+            min-width: 200px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .percentage-value {
+            color: #4ade80;
+        }
+
+        .errors-value {
+            color: #ff6b6b;
+        }
+
+        .exam-paper {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            min-height: 80vh;
+        }
+
+        .exam-title {
+            text-align: center;
+            color: #2a5298;
+            font-size: 32px;
+            margin-bottom: 10px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .exam-subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 18px;
+            margin-bottom: 40px;
+        }
+
+        .question-container {
+            margin-bottom: 35px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-right: 5px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .question-container:hover {
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transform: translateX(-5px);
+        }
+
+        .question-container.correct {
+            background: #d4edda;
+            border-right-color: #28a745;
+        }
+
+        .question-container.incorrect {
+            background: #f8d7da;
+            border-right-color: #dc3545;
+        }
+
+        .question-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.8;
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+            transform: translateX(-3px);
+        }
+
+        .option input[type="radio"] {
+            margin-left: 12px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .option.selected {
+            background: #e3e9ff;
+            border-color: #667eea;
+            font-weight: 600;
+        }
+
+        .option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 40px 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .result-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 30px 0;
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-title {
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .result-details {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .result-item {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 10px;
+            min-width: 150px;
+        }
+
+        .result-item-value {
+            font-size: 36px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .tf-options {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .tf-option {
+            flex: 1;
+            max-width: 200px;
+        }
+
+        .section-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin: 40px 0 30px 0;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding-top: 200px;
+            }
+
+            .exam-paper {
+                padding: 20px;
+            }
+
+            .exam-title {
+                font-size: 24px;
+            }
+
+            .question-text {
+                font-size: 16px;
+            }
+
+            .stat-box {
+                min-width: 150px;
+            }
+
+            .stat-value {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="fixed-header">
+        <div class="header-content">
+            <div class="stat-box">
+                <div class="stat-label">إجمالي الأسئلة</div>
+                <div class="stat-value">200</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">الأسئلة المجابة</div>
+                <div class="stat-value" id="answeredCount">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">عدد الأخطاء</div>
+                <div class="stat-value errors-value" id="errorsCount">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">النسبة المئوية</div>
+                <div class="stat-value percentage-value" id="percentageValue">0%</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="exam-paper">
+        <h1 class="exam-title">امتحان Communication - Final Bank</h1>
+        <p class="exam-subtitle">اختر الإجابة الصحيحة لكل سؤال</p>
+
+        <div class="result-section" id="resultSection">
+            <h2 class="result-title">🎉 انتهيت من الامتحان! 🎉</h2>
+            <div class="result-details">
+                <div class="result-item">
+                    <div>الإجابات الصحيحة</div>
+                    <div class="result-item-value" id="correctAnswers">0</div>
+                </div>
+                <div class="result-item">
+                    <div>الإجابات الخاطئة</div>
+                    <div class="result-item-value" id="wrongAnswers">0</div>
+                </div>
+                <div class="result-item">
+                    <div>النسبة المئوية</div>
+                    <div class="result-item-value" id="finalPercentage">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="control-buttons">
+            <button class="btn btn-submit" onclick="submitExam()">تصحيح الامتحان</button>
+            <button class="btn btn-reset" onclick="resetExam()">إعادة الامتحان</button>
+        </div>
+
+        <div class="section-header">القسم الأول: اختر الإجابة الصحيحة (150 سؤال)</div>
+        <div id="mcqQuestions"></div>
+
+        <div class="section-header">القسم الثاني: أجب بصح (T) أو خطأ (F) - (50 سؤال)</div>
+        <div id="tfQuestions"></div>
+
+        <div class="control-buttons">
+            <button class="btn btn-submit" onclick="submitExam()">تصحيح الامتحان</button>
+            <button class="btn btn-reset" onclick="resetExam()">إعادة الامتحان</button>
+        </div>
+    </div>
+
+    <script>
+        const mcqData = [
+            {q: "As regards communication, barriers of messages include which of the following?", o: ["Easy messages", "Relevant messages", "Unclear messages", "Complete messages"], c: 2},
+            {q: "Which of the following is the definition of motivation?", o: ["It is internal force that initiates and directs the individual to act in a certain manner to satisfy needs", "It is external force", "Both 1 and 4", "Motivation starts with need, vision, dream"], c: 0},
+            {q: "As regards the role of the teacher, which of the following is not correct?", o: ["Planner", "Clarifier", "Stimulator", "Volunteer"], c: 3},
+            {q: "Group approach method of education includes which of the following?", o: ["Television", "Home visit", "Lecture", "Internet"], c: 2},
+            {q: "As regards, Importance of motivation which of the following is not correct?", o: ["Activate behavior", "Give direction", "Increase productivity", "Passive participation"], c: 3},
+            {q: "Which is correct for essentials of communication?", o: ["Do not react instantaly and mutter in angers", "Go to the conclusion", "Interrupt the speaker", "Use medical terminology difficult to be understanded"], c: 0},
+            {q: "Which of the following is considered correct for verbal communication?", o: ["Need words to express emotions", "Active listening", "Direct questioning", "All of the above"], c: 3},
+            {q: "Which of the following is the characteristic of nonverbal communication?", o: ["Easy communication", "More reliable than verbal communication", "Do not need observation", "Cannot be use with deaf and mute persons"], c: 1},
+            {q: "Which is correct for an effective verbal communicator?", o: ["Encourages empathically", "Depend on eye contact", "Depend on facial expression", "Depend on body language"], c: 0},
+            {q: "Which of the following are levels of communication?", o: ["Downwards communication", "Upwards communication", "Horizontal communication", "All the above"], c: 3},
+            {q: "Which of the following are correct for nonverbal communication?", o: ["Use body language", "Facial expression, eye contact and touch appearance", "Cannot use words", "All the above"], c: 3},
+            {q: "Risk factors that cause health education problem include:", o: ["Good staff training", "Spend time to interact properly with clients", "Good interest in the subject", "Lake staff training"], c: 3},
+            {q: "Group approach of health education include which of the following?", o: ["Internet", "Lectures, workshop and conference", "Home visit", "Television"], c: 1},
+            {q: "Which of the following are the advantages of group teaching?", o: ["Include small group only", "Economic and give positive attituded development", "High cost", "Lack of shearing between learners"], c: 1},
+            {q: "As regards, importance of motivation which of the following is not correct?", o: ["Intrinsic force", "Give direction", "Increase productivity", "Extrensic force"], c: 3},
+            {q: "...... defined as two way process involving passing messages to and from between sender and receiver?", o: ["Motivation", "Communication", "Health education code of ethics", "Learning"], c: 1},
+            {q: "Which of the following is considered correct for nonverbal communication?", o: ["Need words to express emotions", "Need observation and understanding", "Direct questioning", "Need voice"], c: 1},
+            {q: "Which of the following is the characteristic of nonverbal communication?", o: ["Easy communication", "Non reliable than verbal communication", "Do not need observation", "Use body language"], c: 3},
+            {q: "Which is correct for an effective verbal communicator?", o: ["Direct clear questioning", "Depend on eye contact", "Depend on facial expression", "Depend on body language"], c: 0},
+            {q: "Which of the following is a type of communication?", o: ["Downwards communication", "Upwards communication", "Horizontal communication", "All the above"], c: 3},
+            {q: "Which of the following is not correct about the characteristic of good communicator channel?", o: ["Appropriate", "Affordable", "Appealing", "Non appropriate channel"], c: 3},
+            {q: "An effective verbal communicator include:", o: ["Clarifics, listen, aknowledges and repeats", "Relaxes", "Open up", "Eye contact"], c: 0},
+            {q: "Which of the following are the types of communication?", o: ["Verbal only", "Nonverbal only", "Intermediate", "Verbal and nonverbal"], c: 3},
+            {q: "Which of the following are correct for verbal communication?", o: ["Use body language", "Use words in communication", "Facial expression, eye contact and touch appearance", "Cannot use words"], c: 1},
+            {q: "Which of the following is not the level of communication?", o: ["Downward communication", "Upwards communication", "Lateral communication", "Vertical communication"], c: 3},
+            {q: "Which of the following are characters of a good sender message in communication?", o: ["Choose appropriate communication channel", "Be interested in the subjects", "Both 1 and 2", "Lack interest of subject"], c: 2},
+            {q: "....... is the person to whom messages is directed.", o: ["Sender", "Receiver", "Channel", "Messages"], c: 1},
+            {q: ".....is the final stage that the receiver reply to the sender according to understanding him to a particular topic", o: ["Sending", "Communication", "Feedback", "Receiving"], c: 2},
+            {q: "As regards nonverbal communication advantages, which is correct?", o: ["Need words", "Do not need understanding or interpretation", "More reliable than verbal", "Need high voice"], c: 2},
+            {q: "All the following are requirements of effective communication which of the following is not correct?", o: ["Clear, concise messages", "Relevant messages", "Meaningful messages", "Non relevant messages"], c: 3},
+            {q: "Criteria of effective nonverbal communicator include which of the following?", o: ["Use clear voice", "Establish eye contact with appropriate facial expression", "Use words", "Use meaningful speech"], c: 1},
+            {q: ".....is considered as a barrier of communication:", o: ["Proper channel", "Improper channel", "Good channel", "Relevant channel"], c: 1},
+            {q: "Teaching is defined as.......", o: ["Interaction between teacher and learner to bring expected changes in behavior of learner", "Interaction between learners and clients", "Interaction between groups", "Interaction between clients"], c: 0},
+            {q: "As regard rules of motivation which of the following is correct?", o: ["Do not finish what you start", "Do not socialize with other of similar interest", "Take risk and set a major goal", "Do not learn how to learn"], c: 2},
+            {q: "Which of the following is not a barrier of communication?", o: ["Lack of interest", "Good language use", "Anxiety", "Impaired visual and auditory channel"], c: 1},
+            {q: "Which of the following are considered barriers of messages in communication?", o: ["Difficult and irrelevant messages", "Very easy messages", "Clear messages", "Complete messages"], c: 0},
+            {q: "For uncomfortable settings which of the following is correct?", o: ["Irrelevant in communication process", "Are not essentials for communication", "Are barriers of communication", "Receiver can hear and concentrate with the sender"], c: 2},
+            {q: "As regards upwards communication which is true?", o: ["From below downward", "Nondirective", "Give information", "All the above"], c: 3},
+            {q: "Which of the following is considered correct for the verbal communication?", o: ["Need open ended technique", "Close ended technique (=direct question)", "Open and close ended technique", "Not relevant to the end of conservation"], c: 2},
+            {q: "Which of the following is correct for nonverbal communication?", o: ["Direct questioning", "Need words", "Person has less conscious control over his nonverbal behavior", "Person has good conscious control"], c: 2},
+            {q: "Which of the following is the characteristic of nonverbal communication?", o: ["Need good observation", "More reliable than verbal communication", "Need interpretation", "All the above"], c: 3},
+            {q: "Which of the following is the disadvantage of individual approach teaching?", o: ["High cost", "Economic", "Positive attituded development", "Low cost"], c: 0},
+            {q: "Which of the following is correct for the characteristic of good communicator channel?", o: ["Appropriate", "Affordable", "Appealing", "All of the above"], c: 3},
+            {q: "As regards communication, feedback should not be.", o: ["Absent feedback", "Relevant feedback", "Good feedback", "Complete direct feedback"], c: 0},
+            {q: "Responsibility of sender is", o: ["Discourage his receivers", "Encourage the receivers", "Has no relation to his team", "Work alone"], c: 1},
+            {q: "Which of the following is the definition of health education?", o: ["Combination of learning experience designed to facilitate voluntary action conductive to health", "It is un voluntary action", "It is not force", "Unhealthy behavior"], c: 0},
+            {q: "As regard the role of the teacher which of the following is not correct?", o: ["Planner", "Clarifier", "Stimulator", "Volunteer"], c: 3},
+            {q: "As regard nonverbal communication represents?", o: ["90%", "80%", "70%", "10%"], c: 0},
+            {q: "Which of the following is considered correct for verbal communication?", o: ["Need words to express emotions", "Active listening", "Direct questioning", "All of the above"], c: 3},
+            {q: "Which of the following is the characteristic of nonverbal communication?", o: ["Easy communication", "NOT reliable than verbal communication", "Do not need observation", "Can be use with deaf and mute persons"], c: 3},
+            {q: "Which is correct for an effective verbal communicator?", o: ["Encourages empathically", "Depend on eye contact", "Depend on facial expression", "Depend on body language"], c: 0},
+            {q: "Which of the following is a level of communication?", o: ["Downwards communication", "Upwards communication", "Horizontal communication", "All the above"], c: 3},
+            {q: "Which of the following is correct about the characteristic of good communicator channel?", o: ["Appropriate", "Affordable", "Appealing", "All the above"], c: 3},
+            {q: "Which of the following are correct for nonverbal communication?", o: ["Use body language", "Facial expression", "Eye contact", "All the above"], c: 3},
+            {q: "Which of the following are considered methods of nonverbal communication?", o: ["Use high sounds", "Use clear words", "Use understanding words", "Use body language"], c: 3},
+            {q: "Which of the following is considered true for verbal communication?", o: ["Use words", "Eye to eye contact", "Facial expression", "Touch"], c: 0},
+            {q: "For nonverbal communication, method which is not correct?", o: ["More reliable", "Not reliable", "Touch receiver", "Eye to eye contact"], c: 1},
+            {q: "An effective verbal communication include which of the following?", o: ["Clarifies listen acknowledges, and repeats", "Relax", "Open up", "Eye contact"], c: 0},
+            {q: "Which of the following is the type of communication?", o: ["Verbal only", "Nonverbal only", "Intermediate", "Verbal and nonverbal communication"], c: 3},
+            {q: "Which of the following is NOT the level of communication?", o: ["Downward communication", "Upwards communication", "Lateral communication", "Vertical communication"], c: 3},
+            {q: ".......defined as two way process involving passing messages to and from between sender and receiver?", o: ["Motivation", "Communication", "Health education code of ethics", "Learning"], c: 1},
+            {q: "Which of the following is not correct about the characteristic of good communicator channel?", o: ["Appropriate", "Affordable", "Appealing", "Non appropriate channel"], c: 3},
+            {q: "....... refer to the way by which the message is sent.", o: ["Channel", "Feedback", "Message", "Conversation"], c: 0},
+            {q: "Which of the following are character of good senders?", o: ["Know the subject well", "Be interested in the subject", "Know the audience member", "All of the above"], c: 3},
+            {q: "Which of the following are correct for verbal communication?", o: ["Use touch", "Use words in communication", "Facial expression", "Use eye contact"], c: 1},
+            {q: "Which of the following is true for downward communication?", o: ["From seniors to juniors", "Directive", "Give orders", "All the above"], c: 3},
+            {q: "Effective communication needs messages to be?", o: ["Timely", "Meaningful", "Both 1 and 2", "Not suitable to the situation"], c: 2},
+            {q: "The upwards communication is", o: ["From junior to senior", "From senior to junior", "Between students", "Directive"], c: 0},
+            {q: ".....is the final stage that the receiver reply to the sender according to understanding him to a particular topic", o: ["Sending", "Communication", "Feedback", "Receiving"], c: 2},
+            {q: "As regard nonverbal communication advantages which is correct?", o: ["Need words", "Do not need understanding or interpretation", "Use with deaf and mute persons", "Need high voice"], c: 2},
+            {q: "The following is character of good receiver:", o: ["Aware", "Interested willing to accept message", "Understand the value of message", "All the above"], c: 3},
+            {q: "Criteria of effective nonverbal communicator include which of the following?", o: ["Use clear voice", "Establish eye contact with appropriate facial expression", "Relaxes", "2+3"], c: 3},
+            {q: "Health education code of ethics is defined as..", o: ["Framework of shared values within which health education is practiced to", "Interaction between learners and clients", "Interaction between doctors", "Interaction between students"], c: 0},
+            {q: "Which of the following is correct for good nonverbal communication?", o: ["Need good observation", "Good analysis", "Good interpretation", "All the above"], c: 3},
+            {q: "Upward communication which is correct?", o: ["Nondirective", "From junior to senior", "Inform problem", "All the above"], c: 3},
+            {q: "Which is correct for downward communication?", o: ["From senior to junior", "Nondirective", "From junior to senior", "Inform problem"], c: 0},
+            {q: "Which is correct for lateral communication?", o: ["Between colleagues", "At the same level", "Share information to save time", "All the above"], c: 3},
+            {q: "For good receiver, which is correct?", o: ["Should be aware", "Not listen well", "Neglect the subject", "Don't have interest"], c: 0},
+            {q: "Which of the following are barriers for communication?", o: ["Have no interest", "Anxiety", "Impaired visual and auditory channel", "All the above"], c: 3},
+            {q: "Which of the following are essentials for good communication?", o: ["Good atmosphere", "Comfortable setting", "Good light", "All the above"], c: 3},
+            {q: "Effective communication require message should be", o: ["Hazy message", "Unclear message", "Irrelevant message", "Clear..concise, and accurate"], c: 3},
+            {q: "Which of the following is considered correct for body language in communication?", o: ["Can use touch", "Cannot use eye contact", "Not important in communication", "Irrelevant"], c: 0},
+            {q: "Which of the following is true for a student?", o: ["He is sender", "He is receiver", "He is teacher", "He cannot give feedback"], c: 1},
+            {q: "....is basic component of human relationship.", o: ["Education", "Communication", "Teaching", "Learning"], c: 1},
+            {q: "Which of the following is correct for teacher?", o: ["He is good sender", "He is receiver", "He is learner", "He is patient"], c: 0},
+            {q: "What is the responsibility of health education?", o: ["To meet the challenges of the new millennium", "Has no role", "Has minimal role in maintain health", "Cannot encourage his team"], c: 0},
+            {q: "Which of the following are ways and methods of health education?", o: ["Direct methods only", "Indirect methods only", "Direct and indirect methods", "Mass media"], c: 2},
+            {q: "What are the levels of health education?", o: ["Individual approach", "Group approach", "General approach", "All the above"], c: 3},
+            {q: "Which are advantages of individual approach?", o: ["Flexibility", "Promote opportunity", "Building up motivation", "All the above"], c: 3},
+            {q: "Which is correct for lateral communication?", o: ["Between colleagues", "From seniors", "From juniors", "From seniors to juniors"], c: 0},
+            {q: "For good sender which is correct?", o: ["Should speak at the level of audience", "Not listen well", "Neglect the subject", "Do not have interest"], c: 0},
+            {q: "Which of the following are disadvantages of individual health education?", o: ["High cost of teaching team", "Lack of sharing between team", "1+2", "Low cost"], c: 2},
+            {q: "Which of the following are essentials for good communication?", o: ["Good atmosphere", "Comfortable setting", "Good light", "All the above"], c: 3},
+            {q: "Small group teaching includes", o: ["2-5 individuals", "6-30 individuals", "40 individuals", "60 individuals"], c: 0},
+            {q: "Medium sized group include:", o: ["2-5 individuals", "6-30 individuals", "40 individuals", "60 individuals"], c: 1},
+            {q: "Which of the following is true for large group teaching?", o: ["Economic", "Foster positive attitude of development", "Mass media", "All the above"], c: 3},
+            {q: "Prenatal care consider is", o: ["Small size group of health education", "Medim sized group", "Large size group", "Learning"], c: 0},
+            {q: "Which of the following is correct for individual approach?", o: ["Home visit", "Personal contact", "Personal letters", "All the above"], c: 3},
+            {q: "Group approach of health education include", o: ["Lectures", "Conferences", "Work shops", "All the above"], c: 3},
+            {q: "Which of
